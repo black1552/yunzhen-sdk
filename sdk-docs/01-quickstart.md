@@ -14,7 +14,13 @@
 
 ## 2. 初始化内核客户端
 
-所有业务包共用同一个 `*yunzhen.Client`：
+所有业务包共用同一个 `*yunzhen.Client`。推荐直接读项目主配置（SDK 只取其中的 `yunzhen` 段）：
+
+~~~go
+core, err := yunzhen.NewClientFromConfigFile("./configs/app.yaml")
+~~~
+
+也可以手工填配置：
 
 ~~~go
 core, err := yunzhen.NewClient(yunzhen.Config{

@@ -137,6 +137,7 @@ svc.CallbackHandler(fn)     // 回调 HTTP 处理器
 | [10-faq.md](./10-faq.md) | 常见问题 |
 | [11-samples.md](./11-samples.md) | 完整示例 |
 | [12-modules.md](./12-modules.md) | **全部模块与接口覆盖矩阵** |
+| [13-config.md](./13-config.md) | 从项目主配置（YAML / .env / map）初始化 SDK |
 | [_source/](./_source) | 官方文档原始抓取文本 |
 
 ## 六、版本与约束

@@ -1,0 +1,14 @@
+# 项目主配置示例：SDK 只读取其中的 yunzhen 段
+server:
+  port: 8080
+  name: demo-app
+
+yunzhen:
+  base_url: https://www.ai-tongue.com
+  dev_id: yaml_dev_id
+  dev_secret: yaml_dev_secret
+  dev_rsa_private_key: yaml_private_key
+  rsa_public_key: yaml_public_key
+  aes_key: yaml_aes_key
+  timeout: 45s
+  user_agent: demo-agent/1.0

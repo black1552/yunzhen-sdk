@@ -1,2 +1,4 @@
 github.com/black1552/go-utils v1.7.0 h1:FZc0FowThfM+L0Khm9rZ33l91HmnO9X4vTT0VJ4kDsA=
 github.com/black1552/go-utils v1.7.0/go.mod h1:7wy8mwWwyUZ8uMXIzT/7vhTeKYIZLf9geDpcJkSQh+Y=
+go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
+go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=

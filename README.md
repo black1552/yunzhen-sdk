@@ -18,6 +18,54 @@
 go get github.com/black1552/yunzhen-sdk
 ```
 
+## 配置
+
+SDK 不使用独立配置文件，直接读取项目**主配置**中的 `yunzhen` 段：
+
+```yaml
+# configs/app.yaml（项目主配置，SDK 只读其中的 yunzhen 段）
+server:
+  port: 8080
+
+yunzhen:
+  base_url: https://www.ai-tongue.com
+  dev_id: ${YUNZHEN_DEV_ID}          # 支持 ${ENV} 占位符
+  dev_secret: ${YUNZHEN_DEV_SECRET}
+  dev_rsa_private_key: ${YUNZHEN_DEV_RSA_PRIVATE_KEY}
+  rsa_public_key: ${YUNZHEN_RSA_PUBLIC_KEY}
+  aes_key: ${YUNZHEN_AES_KEY}
+  timeout: 30s                       # 也支持纯秒数，如 30
+  user_agent: demo-app/1.0
+```
+
+```go
+client, err := yunzhen.NewClientFromConfigFile("./configs/app.yaml")
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+如果项目已经用 viper / koanf 等加载了配置，直接把结果传进来即可，无需再读文件：
+
+```go
+client, err := yunzhen.NewClientFromSource(appCfg) // appCfg 为 map[string]any
+```
+
+主配置也支持 `.env` 键值格式（`YUNZHEN_DEV_ID=xxx`），同样通过 `NewClientFromConfigFile` 读取。
+
+| 配置项 | 说明 | 环境变量（优先级更高） |
+| --- | --- | --- |
+| `base_url` | 服务域名，默认 `https://www.ai-tongue.com` | `YUNZHEN_BASE_URL` |
+| `dev_id` | 应用 ID（必填） | `YUNZHEN_DEV_ID` |
+| `dev_secret` | 应用密钥（必填） | `YUNZHEN_DEV_SECRET` |
+| `dev_rsa_private_key` | 开发者私钥，Base64(PKCS#8) | `YUNZHEN_DEV_RSA_PRIVATE_KEY` |
+| `rsa_public_key` | 平台公钥，Base64(X.509) | `YUNZHEN_RSA_PUBLIC_KEY` |
+| `aes_key` | AES 密钥，Base64 | `YUNZHEN_AES_KEY` |
+| `timeout` | HTTP 超时，默认 30s | `YUNZHEN_TIMEOUT` |
+| `user_agent` | 自定义 UA | `YUNZHEN_USER_AGENT` |
+
+> 优先级：**环境变量 > 主配置文件 > 默认值**；配置段也支持 `yunzhen_sdk` 或 `sdk.yunzhen` 两种写法。
+
 ## 快速开始
 
 ```go
