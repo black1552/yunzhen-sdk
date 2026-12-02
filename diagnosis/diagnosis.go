@@ -36,18 +36,26 @@ func New(c *yunzhen.Client, tenantCode string) *Service {
 
 // LoginRequest 是医生登录入参。
 type LoginRequest struct {
-	ClientID     string `json:"clientId"`
+	// ClientID 客户端 ID，由云诊科技提供
+	ClientID string `json:"clientId"`
+	// ClientSecret 客户端密钥，由云诊科技提供
 	ClientSecret string `json:"clientSecret"`
-	Ticket       string `json:"ticket"`
+	// Ticket AES 加密的医生登录凭据，原文 {uid,timestamp}
+	Ticket string `json:"ticket"`
 }
 
 // LoginResult 是登录结果。
 type LoginResult struct {
-	AccessToken  string `json:"access_token"`
-	TokenType    string `json:"token_type"`
+	// AccessToken 授权令牌，建议缓存后使用
+	AccessToken string `json:"access_token"`
+	// TokenType token 类型，目前为 bearer
+	TokenType string `json:"token_type"`
+	// RefreshToken 刷新 token，暂未使用
 	RefreshToken string `json:"refresh_token"`
-	ExpiresIn    int    `json:"expires_in"`
-	Scope        string `json:"scope"`
+	// ExpiresIn 有效期，单位秒
+	ExpiresIn int `json:"expires_in"`
+	// Scope 授权作用域，目前为 *
+	Scope string `json:"scope"`
 }
 
 // Login 医生登录，ticket 为 AES 加密的 {uid,timestamp}。
@@ -73,28 +81,46 @@ func (s *Service) Login(ctx context.Context, req LoginRequest) (*LoginResult, er
 
 // CreateRecordRequest 是新建病历入参。
 type CreateRecordRequest struct {
-	RecordNumber     string   `json:"recordNumber,omitempty"`
-	LastRecordNumber string   `json:"lastRecordNumber,omitempty"`
-	Name             string   `json:"name"`
-	Phone            string   `json:"phone"`
-	Gender           int      `json:"gender,omitempty"`
-	Age              int      `json:"age,omitempty"`
-	Height           float64  `json:"height,omitempty"`
-	Weight           float64  `json:"weight,omitempty"`
-	IDNumber         string   `json:"idNumber,omitempty"`
-	Address          string   `json:"address,omitempty"`
-	DeptCode         string   `json:"deptCode,omitempty"`
-	DeptName         string   `json:"deptName,omitempty"`
-	MemberComplaint  string   `json:"memberComplaint,omitempty"`
-	MedicalPresent   string   `json:"medicalPresent,omitempty"`
-	MedicalHistory   string   `json:"medicalHistory,omitempty"`
-	MedicalCheck     []string `json:"medicalCheck,omitempty"`
+	// RecordNumber 病历号，为空时由平台生成
+	RecordNumber string `json:"recordNumber,omitempty"`
+	// LastRecordNumber 上次病历号，创建复诊病历时使用
+	LastRecordNumber string `json:"lastRecordNumber,omitempty"`
+	// Name 就诊人姓名
+	Name string `json:"name"`
+	// Phone 就诊人手机号
+	Phone string `json:"phone"`
+	// Gender 就诊人性别：1=男，2=女
+	Gender int `json:"gender,omitempty"`
+	// Age 就诊人年龄
+	Age int `json:"age,omitempty"`
+	// Height 就诊人身高
+	Height float64 `json:"height,omitempty"`
+	// Weight 就诊人体重
+	Weight float64 `json:"weight,omitempty"`
+	// IDNumber 就诊人身份证号
+	IDNumber string `json:"idNumber,omitempty"`
+	// Address 就诊人详细地址
+	Address string `json:"address,omitempty"`
+	// DeptCode HIS 用户部门编码
+	DeptCode string `json:"deptCode,omitempty"`
+	// DeptName HIS 用户部门名称
+	DeptName string `json:"deptName,omitempty"`
+	// MemberComplaint 主诉
+	MemberComplaint string `json:"memberComplaint,omitempty"`
+	// MedicalPresent 现病史
+	MedicalPresent string `json:"medicalPresent,omitempty"`
+	// MedicalHistory 既往史
+	MedicalHistory string `json:"medicalHistory,omitempty"`
+	// MedicalCheck 辅助检查图片，支持 Base64 或 http(s) 地址数组
+	MedicalCheck []string `json:"medicalCheck,omitempty"`
 }
 
 // CreateRecordResult 是新建病历结果。
 type CreateRecordResult struct {
+	// RecordNumber 病历号
 	RecordNumber string `json:"recordNumber"`
-	PageURL      string `json:"pageUrl"`
+	// PageURL 中医AI辅助诊断系统病情诊断页面地址
+	PageURL string `json:"pageUrl"`
 }
 
 // CreateRecord 新建病历并返回诊断页面地址。
@@ -118,61 +144,108 @@ func (s *Service) CreateRecord(ctx context.Context, req CreateRecordRequest) (*C
 
 // Prescription 是处方。
 type Prescription struct {
-	ID                string     `json:"id"`
-	PrescriptionName  string     `json:"prescriptionName"`
-	Dosage            float64    `json:"dosage"`
-	MedicineUsageName string     `json:"medicineUsageName"`
-	MedicineUsageCode string     `json:"medicineUsageCode"`
-	FrequencyName     string     `json:"frequencyName"`
-	FrequencyCode     string     `json:"frequencyCode"`
-	Requirement       string     `json:"requirement"`
-	Formula           string     `json:"formula"`
-	Origin            string     `json:"origin"`
-	Taboo             string     `json:"taboo"`
-	Medicines         []Medicine `json:"medicines"`
+	// ID 处方 ID
+	ID string `json:"id"`
+	// PrescriptionName 处方名称
+	PrescriptionName string `json:"prescriptionName"`
+	// Dosage 剂量
+	Dosage float64 `json:"dosage"`
+	// MedicineUsageName 煎法名称
+	MedicineUsageName string `json:"medicineUsageName"`
+	// MedicineUsageCode 煎法编码
+	MedicineUsageCode string `json:"medicineUsageCode"`
+	// FrequencyName 频次名称
+	FrequencyName string `json:"frequencyName"`
+	// FrequencyCode 频次编码
+	FrequencyCode string `json:"frequencyCode"`
+	// Requirement 特殊用法
+	Requirement string `json:"requirement"`
+	// Formula 方解
+	Formula string `json:"formula"`
+	// Origin 来源
+	Origin string `json:"origin"`
+	// Taboo 禁忌
+	Taboo string `json:"taboo"`
+	// Medicines 处方明细列表
+	Medicines []Medicine `json:"medicines"`
 }
 
 // Medicine 是处方明细。
 type Medicine struct {
-	ID         string  `json:"id"`
-	Sort       int     `json:"sort"`
-	MediName   string  `json:"mediName"`
-	MediCode   string  `json:"mediCode"`
-	Usage      string  `json:"usage"`
-	Dosage     float64 `json:"dosage"`
-	DosageUnit string  `json:"dosageUnit"`
-	Quantity   float64 `json:"quantity"`
-	Unit       string  `json:"unit"`
-	Price      float64 `json:"price"`
+	// ID 药材 ID
+	ID string `json:"id"`
+	// Sort 处方内排序
+	Sort int `json:"sort"`
+	// MediName 药材名称
+	MediName string `json:"mediName"`
+	// MediCode 药材编码
+	MediCode string `json:"mediCode"`
+	// Usage 用法
+	Usage string `json:"usage"`
+	// Dosage 用量
+	Dosage float64 `json:"dosage"`
+	// DosageUnit 用量单位
+	DosageUnit string `json:"dosageUnit"`
+	// Quantity 数量
+	Quantity float64 `json:"quantity"`
+	// Unit 单位
+	Unit string `json:"unit"`
+	// Price 单价
+	Price float64 `json:"price"`
 }
 
 // RecordDetail 是病历诊断结果。
 type RecordDetail struct {
-	SyncAction      string         `json:"syncAction"`
-	RecordNumber    string         `json:"recordNumber"`
-	TreatmentTime   string         `json:"treatmentTime"`
-	Conclusion      string         `json:"conclusion"`
-	MemberName      string         `json:"memberName"`
-	MemberGender    string         `json:"memberGender"`
-	MemberAge       int            `json:"memberAge"`
-	MemberHeight    float64        `json:"memberHeight"`
-	MemberWeight    float64        `json:"memberWeight"`
-	MemberIDNumber  string         `json:"memberIdNumber"`
-	MemberPhone     string         `json:"memberPhone"`
-	MemberAddress   string         `json:"memberAddress"`
-	MemberComplaint string         `json:"memberComplaint"`
-	MedicalHistory  string         `json:"medicalHistory"`
-	DoctorName      string         `json:"doctorName"`
-	DoctorCode      string         `json:"doctorCode"`
-	DoctorDeptName  string         `json:"doctorDeptName"`
-	DoctorDeptCode  string         `json:"doctorDeptCode"`
-	DoctorHosName   string         `json:"doctorHosName"`
-	DoctorHosCode   string         `json:"doctorHosCode"`
-	ExeDeptName     string         `json:"exeDeptName"`
-	ExeDeptCode     string         `json:"exeDeptCode"`
-	ICDCode         string         `json:"icdCode"`
-	ICDName         string         `json:"icdName"`
-	Prescriptions   []Prescription `json:"prescriptions"`
+	// SyncAction 同步动作：ADD=添加，EDIT=修改，DISABLE=作废
+	SyncAction string `json:"syncAction"`
+	// RecordNumber 病历号
+	RecordNumber string `json:"recordNumber"`
+	// TreatmentTime 就诊时间
+	TreatmentTime string `json:"treatmentTime"`
+	// Conclusion 诊断结论
+	Conclusion string `json:"conclusion"`
+	// MemberName 就诊人姓名
+	MemberName string `json:"memberName"`
+	// MemberGender 就诊人性别
+	MemberGender string `json:"memberGender"`
+	// MemberAge 就诊人年龄
+	MemberAge int `json:"memberAge"`
+	// MemberHeight 就诊人身高
+	MemberHeight float64 `json:"memberHeight"`
+	// MemberWeight 就诊人体重
+	MemberWeight float64 `json:"memberWeight"`
+	// MemberIDNumber 就诊人身份证号
+	MemberIDNumber string `json:"memberIdNumber"`
+	// MemberPhone 就诊人手机号
+	MemberPhone string `json:"memberPhone"`
+	// MemberAddress 就诊人住址
+	MemberAddress string `json:"memberAddress"`
+	// MemberComplaint 主诉
+	MemberComplaint string `json:"memberComplaint"`
+	// MedicalHistory 既往病史
+	MedicalHistory string `json:"medicalHistory"`
+	// DoctorName 医生姓名
+	DoctorName string `json:"doctorName"`
+	// DoctorCode 医生编码
+	DoctorCode string `json:"doctorCode"`
+	// DoctorDeptName 医生部门名称
+	DoctorDeptName string `json:"doctorDeptName"`
+	// DoctorDeptCode 医生部门编码
+	DoctorDeptCode string `json:"doctorDeptCode"`
+	// DoctorHosName 医生机构名称
+	DoctorHosName string `json:"doctorHosName"`
+	// DoctorHosCode 医生机构编码
+	DoctorHosCode string `json:"doctorHosCode"`
+	// ExeDeptName 执行部门名称
+	ExeDeptName string `json:"exeDeptName"`
+	// ExeDeptCode 执行部门编码
+	ExeDeptCode string `json:"exeDeptCode"`
+	// ICDCode 中医编码（GB/T 21）
+	ICDCode string `json:"icdCode"`
+	// ICDName 中医名称
+	ICDName string `json:"icdName"`
+	// Prescriptions 处方列表
+	Prescriptions []Prescription `json:"prescriptions"`
 }
 
 // GetRecord 查询病历诊断结果。

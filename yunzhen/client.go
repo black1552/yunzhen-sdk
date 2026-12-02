@@ -23,15 +23,24 @@ const PathToken = "/backend/auth/invoker/pwd/signin"
 
 // Config 汇总客户端所需参数。
 type Config struct {
-	BaseURL          string        // 默认 https://www.ai-tongue.com
-	DevID            string        // 应用 ID（必填）
-	DevSecret        string        // 应用密钥（必填）
-	DevRSAPrivateKey string        // Base64(PKCS#8)，用于请求签名
-	RSAPublicKey     string        // Base64(X.509)，用于回调验签
-	AESKey           string        // Base64，用于 encryptData 加解密
-	HTTPClient       *http.Client  // 可选
-	Timeout          time.Duration // 默认 30s
-	UserAgent        string        // 默认 yunzhen-go-sdk/1.0
+	// BaseURL 服务域名，默认 https://www.ai-tongue.com
+	BaseURL string // 默认 https://www.ai-tongue.com
+	// DevID 应用 ID（企业管理后台创建 API 应用后获得）
+	DevID string // 应用 ID（必填）
+	// DevSecret 应用密钥
+	DevSecret string // 应用密钥（必填）
+	// DevRSAPrivateKey 开发者 RSA 私钥（Base64 PKCS#8 或 PEM 文本），用于请求签名
+	DevRSAPrivateKey string // Base64(PKCS#8)，用于请求签名
+	// RSAPublicKey 平台 RSA 公钥（Base64 X.509 或 PEM 文本），用于回调验签
+	RSAPublicKey string // Base64(X.509)，用于回调验签
+	// AESKey AES 密钥（Base64，解码后 16/24/32 字节），用于加解密
+	AESKey string // Base64，用于 encryptData 加解密
+	// HTTPClient 自定义 HTTP 客户端，为 nil 时使用默认客户端
+	HTTPClient *http.Client // 可选
+	// Timeout HTTP 请求超时时间，默认 30s
+	Timeout time.Duration // 默认 30s
+	// UserAgent HTTP User-Agent，默认 yunzhen-go-sdk/1.0
+	UserAgent string // 默认 yunzhen-go-sdk/1.0
 }
 
 // Client 是所有业务包的公共客户端，并发安全。
@@ -90,8 +99,11 @@ func (c *Client) BaseURL() string { return c.cfg.BaseURL }
 
 // Result 是平台统一响应结构。
 type Result struct {
-	Code int             `json:"code"`
-	Msg  string          `json:"msg"`
+	// Code 平台状态码，0 表示成功
+	Code int `json:"code"`
+	// Msg 提示信息
+	Msg string `json:"msg"`
+	// Data 响应数据（原样 JSON，解码到具体类型后使用）
 	Data json.RawMessage `json:"data"`
 }
 

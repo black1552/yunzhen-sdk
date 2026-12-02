@@ -9,12 +9,18 @@ import (
 
 // AccessTokenData 是获取 access_token 的响应数据。
 type AccessTokenData struct {
-	AccessToken  string `json:"access_token"`
-	TokenType    string `json:"token_type"`
+	// AccessToken 授权访问 token（JWT）
+	AccessToken string `json:"access_token"`
+	// TokenType token 类型，目前固定为 bearer
+	TokenType string `json:"token_type"`
+	// RefreshToken 刷新 token（部分场景未使用）
 	RefreshToken string `json:"refresh_token"`
-	ExpiresIn    int    `json:"expires_in"`
-	Scope        string `json:"scope"`
-	JTI          string `json:"jti"`
+	// ExpiresIn token 有效期，单位秒
+	ExpiresIn int `json:"expires_in"`
+	// Scope 授权作用域，目前为 *
+	Scope string `json:"scope"`
+	// JTI token 唯一标识
+	JTI string `json:"jti"`
 }
 
 // Login 调用鉴权接口换取 token，不读缓存。

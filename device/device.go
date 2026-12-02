@@ -25,25 +25,44 @@ const (
 
 // Report 是检测报告检索结果项。
 type Report struct {
-	DeviceCode        string  `json:"deviceCode"`
-	DeviceSn          string  `json:"deviceSn"`
-	DeviceName        string  `json:"deviceName"`
-	LoginUserCode     string  `json:"loginUserCode"`
-	LoginUserName     string  `json:"loginUserName"`
-	TeamCode          string  `json:"teamCode"`
-	TeamName          string  `json:"teamName"`
-	Name              string  `json:"name"`
-	Sex               int     `json:"sex"`
-	Age               int     `json:"age"`
-	Height            float64 `json:"height"`
-	Weight            float64 `json:"weight"`
-	Time              string  `json:"time"`
-	PDF               string  `json:"pdf"`
-	HealthIndex       float64 `json:"healthIndex"`
-	ConstitutionNames string  `json:"constitutionNames"`
-	SymptomName       string  `json:"symptomName"`
-	TongueFeature     string  `json:"tongueFeature"`
-	DiseaseRisks      string  `json:"diseaseRisks"`
+	// DeviceCode 检测使用的设备编码
+	DeviceCode string `json:"deviceCode"`
+	// DeviceSn 检测使用的设备序列号，可能为空
+	DeviceSn string `json:"deviceSn"`
+	// DeviceName 检测使用的设备名称
+	DeviceName string `json:"deviceName"`
+	// LoginUserCode 检测时设备登录用户编码
+	LoginUserCode string `json:"loginUserCode"`
+	// LoginUserName 检测时设备登录用户名称
+	LoginUserName string `json:"loginUserName"`
+	// TeamCode 登录用户所属会员团队编码
+	TeamCode string `json:"teamCode"`
+	// TeamName 登录用户所属会员团队名称
+	TeamName string `json:"teamName"`
+	// Name 检测人姓名
+	Name string `json:"name"`
+	// Sex 检测人性别：1=男，2=女
+	Sex int `json:"sex"`
+	// Age 检测人年龄
+	Age int `json:"age"`
+	// Height 检测人身高
+	Height float64 `json:"height"`
+	// Weight 检测人体重
+	Weight float64 `json:"weight"`
+	// Time 检测时间
+	Time string `json:"time"`
+	// PDF 检测 PDF 报告地址
+	PDF string `json:"pdf"`
+	// HealthIndex 健康指数，越大越健康
+	HealthIndex float64 `json:"healthIndex"`
+	// ConstitutionNames 体质
+	ConstitutionNames string `json:"constitutionNames"`
+	// SymptomName 证型
+	SymptomName string `json:"symptomName"`
+	// TongueFeature 舌象特征描述
+	TongueFeature string `json:"tongueFeature"`
+	// DiseaseRisks 风险疾病名称
+	DiseaseRisks string `json:"diseaseRisks"`
 }
 
 // Service 是设备检测报告检索客户端，令牌独立于企业应用令牌。
@@ -177,8 +196,12 @@ func (s *Service) Query(ctx context.Context, opt QueryOptions) ([]Report, error)
 
 // QueryOptions 是报告检索条件。
 type QueryOptions struct {
+	// Phone 检测人手机号，为空时返回当前账号权限内报告
 	Phone string
+	// Start 开始时间，需与 End 同时指定，跨度 ≤ 30 天
 	Start string
-	End   string
-	Size  int
+	// End 结束时间
+	End string
+	// Size 查询条数 1-20，默认 1；指定时间范围时无效
+	Size int
 }

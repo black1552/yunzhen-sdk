@@ -10,8 +10,11 @@ import (
 
 // Callback 是平台回调提交的原始表单三要素。
 type Callback struct {
-	OutID       string
-	Signature   string
+	// OutID 平台回调携带的第三方单据流水号
+	OutID string
+	// Signature 平台私钥签名，使用平台公钥 rsaPublicKey 验签
+	Signature string
+	// EncryptData AES 加密的回调原文，用 aesKey 解密
 	EncryptData string
 }
 

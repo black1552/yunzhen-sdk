@@ -49,90 +49,150 @@ func New(c *yunzhen.Client) *Service { return &Service{c: c} }
 
 // PrejudgeRequest 舌面象预判入参。
 type PrejudgeRequest struct {
-	OutID            string
-	Signature        string
-	ReturnURL        string
-	ImageType        int
-	TongueImg        *yunzhen.UploadFile
-	TongueBackImg    *yunzhen.UploadFile
-	FaceImg          *yunzhen.UploadFile
-	FaceLeftImg      *yunzhen.UploadFile
-	FaceRightImg     *yunzhen.UploadFile
-	TongueImgURL     string
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string
+	// Signature 对 OutID 的 RSA(MD5withRSA) 签名，留空由 SDK 用开发者私钥自动生成
+	Signature string
+	// ReturnURL 结果回调地址，需公网可访问（http/https）
+	ReturnURL string
+	// ImageType 图片类型：1=文件对象，2=网络图片地址
+	ImageType int
+	// TongueImg 舌面图片文件（ImageType=1 时必传）
+	TongueImg *yunzhen.UploadFile
+	// TongueBackImg 舌下图片文件（ImageType=1 时可选）
+	TongueBackImg *yunzhen.UploadFile
+	// FaceImg 正面图片文件（ImageType=1 时必传）
+	FaceImg *yunzhen.UploadFile
+	// FaceLeftImg 左侧面图片文件（ImageType=1 时可选）
+	FaceLeftImg *yunzhen.UploadFile
+	// FaceRightImg 右侧面图片文件（ImageType=1 时可选）
+	FaceRightImg *yunzhen.UploadFile
+	// TongueImgURL 舌面图片地址（ImageType=2 时必传）
+	TongueImgURL string
+	// TongueBackImgURL 舌下图片地址（ImageType=2 时可选）
 	TongueBackImgURL string
-	FaceImgURL       string
-	FaceLeftImgURL   string
-	FaceRightImgURL  string
-	StrictLevel      int
+	// FaceImgURL 正面图片地址（ImageType=2 时必传）
+	FaceImgURL string
+	// FaceLeftImgURL 左侧面图片地址（ImageType=2 时可选）
+	FaceLeftImgURL string
+	// FaceRightImgURL 右侧面图片地址（ImageType=2 时可选）
+	FaceRightImgURL string
+	// StrictLevel 预判严格程度：0/5/10/100，默认 0
+	StrictLevel int
 }
 
 // ConfirmRequest 确认提交入参。
 type ConfirmRequest struct {
-	OutID          string
-	Signature      string
-	EncryptData    string
-	UserName       string
-	Age            *int
-	Sex            *int
-	Height         *float64
-	Weight         *float64
-	DiseaseCode    string
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string
+	// Signature 对 OutID 的 RSA(MD5withRSA) 签名，留空由 SDK 用开发者私钥自动生成
+	Signature string
+	// EncryptData AES(ECB/PKCS5) 加密后的数据，留空由 SDK 按下方字段自动生成
+	EncryptData string
+	// UserName 姓名，可选
+	UserName string
+	// Age 年龄，取值 ≥ 0，可选
+	Age *int
+	// Sex 性别：0=未知，1=男，2=女
+	Sex *int
+	// Height 身高，单位 cm，可选
+	Height *float64
+	// Weight 体重，单位 kg，可选
+	Weight *float64
+	// DiseaseCode 检测类别编码，默认 C00.D00（体质与健康状态）
+	DiseaseCode string
+	// RequireInquiry 是否需要问诊环节，true 时回调可能下发问诊问题
 	RequireInquiry *bool
-	Language       string
+	// Language 国际化：空=简体，traditional=繁体，en=英文
+	Language string
 }
 
 // Answer 是一条问诊回答。
 type Answer struct {
-	QuestionIndex int    `json:"questionIndex"`
-	AnswerCode    string `json:"answerCode,omitempty"`
-	SubAnswers    string `json:"subAnswers,omitempty"`
+	// QuestionIndex 问诊问题序号，来自回调下发的问题
+	QuestionIndex int `json:"questionIndex"`
+	// AnswerCode 选中的选项文本，取自该问题的 answerOptions
+	AnswerCode string `json:"answerCode,omitempty"`
+	// SubAnswers 选中的子选项，取自 subAnswerOptions（与 answerCode 二选一）
+	SubAnswers string `json:"subAnswers,omitempty"`
 }
 
 // InquiryRequest 问诊回答入参。
 type InquiryRequest struct {
-	OutID       string
-	Signature   string
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string
+	// Signature 对 OutID 的 RSA(MD5withRSA) 签名，留空由 SDK 用开发者私钥自动生成
+	Signature string
+	// EncryptData AES(ECB/PKCS5) 加密后的数据，留空由 SDK 按下方字段自动生成
 	EncryptData string
-	Answers     []Answer
+	// Answers 问诊回答列表
+	Answers []Answer
 }
 
 // Question 是回调下发的问诊问题。
 type Question struct {
-	QuestionIndex    int    `json:"questionIndex"`
-	QuestionContent  string `json:"questionContent"`
-	MainPerformance  string `json:"mainPerformance"`
-	AnswerOptions    string `json:"answerOptions"`
-	DefaultOption    string `json:"defaultOption"`
+	// QuestionIndex 问诊问题序号，来自回调下发的问题
+	QuestionIndex int `json:"questionIndex"`
+	// QuestionContent 问题内容
+	QuestionContent string `json:"questionContent"`
+	// MainPerformance 主要表现，辅助字段
+	MainPerformance string `json:"mainPerformance"`
+	// AnswerOptions 问题选项，多个逗号分隔
+	AnswerOptions string `json:"answerOptions"`
+	// DefaultOption 默认选项，用户未作答时使用
+	DefaultOption string `json:"defaultOption"`
+	// SubAnswerOptions 问题子选项，存在时可替代 answerOptions
 	SubAnswerOptions string `json:"subAnswerOptions"`
 }
 
 // DiseaseRisk 是疾病风险评估项。
 type DiseaseRisk struct {
-	ID             int     `json:"id"`
-	DiseaseName    string  `json:"diseaseName"`
-	DiseaseImg     string  `json:"diseaseImg"`
-	DiseaseIntro   string  `json:"diseaseIntro"`
-	Explain        string  `json:"explain"`
-	RiskIndex      float64 `json:"riskIndex"`
-	RiskLevel      string  `json:"riskLevel"`
-	RiskName       string  `json:"riskName"`
+	// ID 风险项 ID
+	ID int `json:"id"`
+	// DiseaseName 疾病/评估名称
+	DiseaseName string `json:"diseaseName"`
+	// DiseaseImg 疾病示意图地址
+	DiseaseImg string `json:"diseaseImg"`
+	// DiseaseIntro 疾病简介
+	DiseaseIntro string `json:"diseaseIntro"`
+	// Explain 本次评估说明
+	Explain string `json:"explain"`
+	// RiskIndex 风险指数
+	RiskIndex float64 `json:"riskIndex"`
+	// RiskLevel 风险等级，如「低风险」
+	RiskLevel string `json:"riskLevel"`
+	// RiskName 风险名称，如「轻度风险」
+	RiskName string `json:"riskName"`
+	// ReferenceScore 参考分值
 	ReferenceScore float64 `json:"referenceScore"`
-	Tip            string  `json:"tip"`
+	// Tip 改善建议
+	Tip string `json:"tip"`
 }
 
 // Result 是最终结果。
 type Result struct {
-	ConstitutionCodes     string                  `json:"constitutionCodes"`
-	ConstitutionNames     string                  `json:"constitutionNames"`
-	ConstitutionCurveSort int                     `json:"constitutionCurveSort"`
-	ConstitutionDescribe  string                  `json:"constitutionDescribe"`
-	SymptomName           string                  `json:"symptomName"`
-	TreatPlanJSON         string                  `json:"treatPlanJson"`
-	HealthIndex           float64                 `json:"healthIndex"`
-	DiseaseRisks          []DiseaseRisk           `json:"diseaseRisks"`
-	IllProbability        *yunzhen.IllProbability `json:"illProbability"`
-	CharacterMap          map[string]any          `json:"characterMap"`
-	BMIEvaluation         map[string]any          `json:"bmiEvaluation"`
+	// ConstitutionCodes 体质编码，多个以逗号分隔（见枚举 08-enums.md）
+	ConstitutionCodes string `json:"constitutionCodes"`
+	// ConstitutionNames 体质名称，兼夹体质如「气虚痰湿」
+	ConstitutionNames string `json:"constitutionNames"`
+	// ConstitutionCurveSort 体质曲线排序，用于雷达图/曲线图排序
+	ConstitutionCurveSort int `json:"constitutionCurveSort"`
+	// ConstitutionDescribe 体质描述文本
+	ConstitutionDescribe string `json:"constitutionDescribe"`
+	// SymptomName 证型，对体质的进一步细化
+	SymptomName string `json:"symptomName"`
+	// TreatPlanJSON 健康指导方案 JSON 字符串，用 Result.TreatPlan() 解析
+	TreatPlanJSON string `json:"treatPlanJson"`
+	// HealthIndex 健康指数，越大越健康
+	HealthIndex float64 `json:"healthIndex"`
+	// DiseaseRisks 疾病风险评估列表
+	DiseaseRisks []DiseaseRisk `json:"diseaseRisks"`
+	// IllProbability 24 节气患病率
+	IllProbability *yunzhen.IllProbability `json:"illProbability"`
+	// CharacterMap 舌面象特征，如 face/tongue 的 feature
+	CharacterMap map[string]any `json:"characterMap"`
+	// BMIEvaluation BMI/身高/体重评估结果
+	BMIEvaluation map[string]any `json:"bmiEvaluation"`
 }
 
 // TreatPlan 解析健康指导方案。
@@ -149,12 +209,18 @@ func (r *Result) TreatPlan() (*yunzhen.TreatPlan, error) {
 
 // CallbackPayload 是回调报文。
 type CallbackPayload struct {
-	OutID            string                 `json:"outId"`
-	ReturnType       int                    `json:"returnType"`
-	Result           *Result                `json:"result"`
-	Error            *yunzhen.CallbackError `json:"error"`
-	InquiryQuestions []Question             `json:"inquiryQuestions"`
-	InquiryRound     int                    `json:"inquiryRound"`
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string `json:"outId"`
+	// ReturnType 回调类型：31/32 预判、0 问诊、1 结果、2 错误
+	ReturnType int `json:"returnType"`
+	// Result 辨识结果，returnType=1 时有值
+	Result *Result `json:"result"`
+	// Error 错误信息，失败时有值
+	Error *yunzhen.CallbackError `json:"error"`
+	// InquiryQuestions 问诊问题列表，returnType=0 时有值
+	InquiryQuestions []Question `json:"inquiryQuestions"`
+	// InquiryRound 问诊轮次，从 1 开始
+	InquiryRound int `json:"inquiryRound"`
 }
 
 // IsSuccess 判断是否最终结果。

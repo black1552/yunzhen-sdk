@@ -35,10 +35,14 @@ const (
 
 // APIError 表示平台返回的非零业务码。
 type APIError struct {
-	Code       int
-	Msg        string
+	// Code 平台错误码，见 docs/09-error-codes.md
+	Code int
+	// Msg 平台错误描述
+	Msg string
+	// StatusCode HTTP 状态码
 	StatusCode int
-	Raw        string
+	// Raw 原始响应报文，便于排查问题
+	Raw string
 }
 
 // Error 实现 error 接口。

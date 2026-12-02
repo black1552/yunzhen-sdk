@@ -34,42 +34,66 @@ func New(c *yunzhen.Client) *Service { return &Service{c: c} }
 
 // TaskRequest 是闻诊提交入参。
 type TaskRequest struct {
-	OutID       string
-	Signature   string
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string
+	// Signature 对 OutID 的 RSA(MD5withRSA) 签名，留空由 SDK 用开发者私钥自动生成
+	Signature string
+	// EncryptData AES(ECB/PKCS5) 加密后的数据，留空由 SDK 按下方字段自动生成
 	EncryptData string
-	ReturnURL   string
-	Age         *int
-	Sex         *int
-	FileType    int
-	KesouURL    string
-	Langdu1URL  string
-	Langdu2URL  string
-	Language    string
-	Kesou       *yunzhen.UploadFile
-	Langdu1     *yunzhen.UploadFile
-	Langdu2     *yunzhen.UploadFile
+	// ReturnURL 结果回调地址，需公网可访问（http/https）
+	ReturnURL string
+	// Age 年龄，取值 ≥ 0，可选
+	Age *int
+	// Sex 性别：0=未知，1=男，2=女
+	Sex *int
+	// FileType 音频文件类型：1=文件对象，2=网络地址
+	FileType int
+	// KesouURL 咳声文件地址（FileType=2 时必传）
+	KesouURL string
+	// Langdu1URL 朗读声1地址（FileType=2 时必传）
+	Langdu1URL string
+	// Langdu2URL 朗读声2地址（FileType=2 时必传）
+	Langdu2URL string
+	// Language 国际化：空=简体，traditional=繁体，en=英文
+	Language string
+	// Kesou 咳声音频文件（FileType=1 时必传）
+	Kesou *yunzhen.UploadFile
+	// Langdu1 朗读声1音频文件（FileType=1 时必传）
+	Langdu1 *yunzhen.UploadFile
+	// Langdu2 朗读声2音频文件（FileType=1 时必传）
+	Langdu2 *yunzhen.UploadFile
 }
 
 // Feature 是声音特征。
 type Feature struct {
-	Code              string `json:"code"`
-	Name              string `json:"name"`
-	Description       string `json:"description"`
+	// Code 特征编码
+	Code string `json:"code"`
+	// Name 特征名称
+	Name string `json:"name"`
+	// Description 特征描述
+	Description string `json:"description"`
+	// SimpleDescription 特征简述
 	SimpleDescription string `json:"simpleDescription"`
 }
 
 // Result 是闻诊结果。
 type Result struct {
+	// Kesheng 咳声特征列表
 	Kesheng []Feature `json:"kesheng"`
+	// Yusheng 朗读声特征列表
 	Yusheng []Feature `json:"yusheng"`
 }
 
 // CallbackPayload 是回调报文。
 type CallbackPayload struct {
-	OutID      string                 `json:"outId"`
-	ReturnType int                    `json:"returnType"`
-	Result     *Result                `json:"result"`
-	Error      *yunzhen.CallbackError `json:"error"`
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string `json:"outId"`
+	// ReturnType 回调类型：100 最终结果 / 101 错误
+	ReturnType int `json:"returnType"`
+	// Result 闻诊结果，returnType=100 时有值
+	Result *Result `json:"result"`
+	// Error 错误信息，returnType=101 时有值
+	Error *yunzhen.CallbackError `json:"error"`
 }
 
 // IsSuccess 判断是否最终结果。

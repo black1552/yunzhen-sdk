@@ -7,8 +7,10 @@ import (
 
 // UploadFile 表示待上传的文件。
 type UploadFile struct {
+	// Filename 上传时使用的文件名，为空则按字段名兜底
 	Filename string
-	Data     []byte
+	// Data 文件二进制内容
+	Data []byte
 }
 
 // FileFromPath 读取本地文件构造 UploadFile。

@@ -39,67 +39,104 @@ func New(c *yunzhen.Client) *Service { return &Service{c: c} }
 
 // PrejudgeRequest 手象预判入参。
 type PrejudgeRequest struct {
-	OutID            string
-	Signature        string
-	EncryptData      string
-	ReturnURL        string
-	ImageType        int
-	LeftZhangImg     *yunzhen.UploadFile
-	LeftMuzhiImg     *yunzhen.UploadFile
-	LeftSizhiImg     *yunzhen.UploadFile
-	RightZhangImg    *yunzhen.UploadFile
-	RightMuzhiImg    *yunzhen.UploadFile
-	RightSizhiImg    *yunzhen.UploadFile
-	LeftZhangImgURL  string
-	LeftMuzhiImgURL  string
-	LeftSizhiImgURL  string
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string
+	// Signature 对 OutID 的 RSA(MD5withRSA) 签名，留空由 SDK 用开发者私钥自动生成
+	Signature string
+	// EncryptData AES 加密数据（含 returnUrl/imageType/图片地址），留空自动生成
+	EncryptData string
+	// ReturnURL 结果回调地址，需公网可访问（http/https）
+	ReturnURL string
+	// ImageType 图片类型：1=文件对象，2=网络地址
+	ImageType int
+	// LeftZhangImg 左手手掌图片（ImageType=1）
+	LeftZhangImg *yunzhen.UploadFile
+	// LeftMuzhiImg 左手拇指图片（ImageType=1）
+	LeftMuzhiImg *yunzhen.UploadFile
+	// LeftSizhiImg 左手四指图片（ImageType=1）
+	LeftSizhiImg *yunzhen.UploadFile
+	// RightZhangImg 右手手掌图片（ImageType=1）
+	RightZhangImg *yunzhen.UploadFile
+	// RightMuzhiImg 右手拇指图片（ImageType=1）
+	RightMuzhiImg *yunzhen.UploadFile
+	// RightSizhiImg 右手四指图片（ImageType=1）
+	RightSizhiImg *yunzhen.UploadFile
+	// LeftZhangImgURL 左手手掌图片地址（ImageType=2）
+	LeftZhangImgURL string
+	// LeftMuzhiImgURL 左手拇指图片地址（ImageType=2）
+	LeftMuzhiImgURL string
+	// LeftSizhiImgURL 左手四指图片地址（ImageType=2）
+	LeftSizhiImgURL string
+	// RightZhangImgURL 右手手掌图片地址（ImageType=2）
 	RightZhangImgURL string
+	// RightMuzhiImgURL 右手拇指图片地址（ImageType=2）
 	RightMuzhiImgURL string
+	// RightSizhiImgURL 右手四指图片地址（ImageType=2）
 	RightSizhiImgURL string
 }
 
 // DetectRequest 确认提交入参。
 type DetectRequest struct {
-	OutID       string
-	Signature   string
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string
+	// Signature 对 OutID 的 RSA(MD5withRSA) 签名，留空由 SDK 用开发者私钥自动生成
+	Signature string
+	// EncryptData AES 加密数据（age/sex），留空自动生成
 	EncryptData string
-	Age         *int
-	Sex         *int
+	// Age 年龄，取值 ≥ 0，可选
+	Age *int
+	// Sex 性别：0=未知，1=男，2=女
+	Sex *int
 }
 
 // ComResult 是整体解读。
 type ComResult struct {
+	// Risk 手象整体解读与风险提示文本
 	Risk string `json:"risk"`
 }
 
 // Result 是手诊结果。
 type Result struct {
+	// ComResult 整体解读
 	ComResult *ComResult `json:"comResult"`
 }
 
 // ImageError 是单张图片的错误信息。
 type ImageError struct {
-	Code int    `json:"code"`
-	Msg  string `json:"msg"`
+	// Code 部位错误码，200 表示成功
+	Code int `json:"code"`
+	// Msg 部位错误描述
+	Msg string `json:"msg"`
 }
 
 // CallbackError 按部位分组的手象错误。
 type CallbackError struct {
-	Main       *ImageError `json:"main"`
-	ZhangLeft  *ImageError `json:"zhangLeft"`
-	MuzhiLeft  *ImageError `json:"muzhiLeft"`
-	SizhiLeft  *ImageError `json:"sizhiLeft"`
+	// Main 总体错误信息
+	Main *ImageError `json:"main"`
+	// ZhangLeft 左手手掌错误信息
+	ZhangLeft *ImageError `json:"zhangLeft"`
+	// MuzhiLeft 左手拇指错误信息
+	MuzhiLeft *ImageError `json:"muzhiLeft"`
+	// SizhiLeft 左手四指错误信息
+	SizhiLeft *ImageError `json:"sizhiLeft"`
+	// ZhangRight 右手手掌错误信息
 	ZhangRight *ImageError `json:"zhangRight"`
+	// MuzhiRight 右手拇指错误信息
 	MuzhiRight *ImageError `json:"muzhiRight"`
+	// SizhiRight 右手四指错误信息
 	SizhiRight *ImageError `json:"sizhiRight"`
 }
 
 // CallbackPayload 是回调报文。
 type CallbackPayload struct {
-	OutID      string         `json:"outId"`
-	ReturnType int            `json:"returnType"`
-	Result     *Result        `json:"result"`
-	Error      *CallbackError `json:"error"`
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string `json:"outId"`
+	// ReturnType 回调类型：110 合格 / 111 不合格 / 100 结果 / 101 错误
+	ReturnType int `json:"returnType"`
+	// Result 手诊结果，returnType=100 时有值
+	Result *Result `json:"result"`
+	// Error 按部位分组的错误信息，111/101 时有值
+	Error *CallbackError `json:"error"`
 }
 
 // IsSuccess 判断是否最终结果。

@@ -17,89 +17,133 @@ import (
 
 // Response 是对接方返回的统一结构（加密前）。
 type Response[T any] struct {
-	Success bool   `json:"success"`
-	Msg     string `json:"msg"`
-	Data    []T    `json:"data,omitempty"`
+	// Success 是否成功
+	Success bool `json:"success"`
+	// Msg 返回消息
+	Msg string `json:"msg"`
+	// Data 数据列表
+	Data []T `json:"data,omitempty"`
 }
 
 // HosRequest 是机构同步请求原文。
 type HosRequest struct {
-	HosCode   string `json:"hosCode"`
-	Timestamp int64  `json:"timestamp"`
+	// HosCode 机构编码，为空表示获取全部机构
+	HosCode string `json:"hosCode"`
+	// Timestamp 请求时间戳
+	Timestamp int64 `json:"timestamp"`
 }
 
 // DeptRequest 是科室同步请求原文。
 type DeptRequest struct {
-	HosCode   string `json:"hosCode"`
-	Timestamp int64  `json:"timestamp"`
+	// HosCode 机构编码
+	HosCode string `json:"hosCode"`
+	// Timestamp 请求时间戳
+	Timestamp int64 `json:"timestamp"`
 }
 
 // EmpRequest 是人员同步请求原文。
 type EmpRequest struct {
-	HosCode   string `json:"hosCode"`
-	Timestamp int64  `json:"timestamp"`
+	// HosCode 机构编码
+	HosCode string `json:"hosCode"`
+	// Timestamp 请求时间戳
+	Timestamp int64 `json:"timestamp"`
 }
 
 // MedicineRequest 是药材同步请求原文。
 type MedicineRequest struct {
-	HosCode   string `json:"hosCode"`
-	MediType  string `json:"mediType"`
-	Timestamp int64  `json:"timestamp"`
+	// HosCode 机构编码
+	HosCode string `json:"hosCode"`
+	// MediType 药材类型编码
+	MediType string `json:"mediType"`
+	// Timestamp 请求时间戳
+	Timestamp int64 `json:"timestamp"`
 }
 
 // StockRequest 是药材库存查询请求原文。
 type StockRequest struct {
-	HosCode   string `json:"hosCode"`
-	DeptCode  string `json:"deptCode"`
-	MediCode  string `json:"mediCode"`
-	Timestamp int64  `json:"timestamp"`
+	// HosCode 机构编码
+	HosCode string `json:"hosCode"`
+	// DeptCode 科室编码
+	DeptCode string `json:"deptCode"`
+	// MediCode 药材编码
+	MediCode string `json:"mediCode"`
+	// Timestamp 请求时间戳
+	Timestamp int64 `json:"timestamp"`
 }
 
 // Hos 是机构数据。
 type Hos struct {
+	// HosName 机构名称
 	HosName string `json:"hosName"`
+	// HosCode 机构编码
 	HosCode string `json:"hosCode"`
-	State   int    `json:"state"`
+	// State 状态：0=停用，1=启用
+	State int `json:"state"`
 }
 
 // Dept 是科室数据。
 type Dept struct {
-	HosCode  string `json:"hosCode"`
+	// HosCode 所属机构编码
+	HosCode string `json:"hosCode"`
+	// DeptName 科室名称
 	DeptName string `json:"deptName"`
+	// DeptCode 科室编码
 	DeptCode string `json:"deptCode"`
-	State    int    `json:"state"`
+	// State 状态：0=停用，1=启用
+	State int `json:"state"`
 }
 
 // Emp 是人员数据。
 type Emp struct {
-	HosCode  string `json:"hosCode"`
+	// HosCode 所属机构编码
+	HosCode string `json:"hosCode"`
+	// DeptCode 所属科室编码
 	DeptCode string `json:"deptCode"`
-	EmpName  string `json:"empName"`
-	EmpCode  string `json:"empCode"`
-	Sex      string `json:"sex"`
-	Phone    string `json:"phone"`
-	State    int    `json:"state"`
+	// EmpName 人员姓名
+	EmpName string `json:"empName"`
+	// EmpCode 人员编码
+	EmpCode string `json:"empCode"`
+	// Sex 人员性别：0=未知，1=男，2=女
+	Sex string `json:"sex"`
+	// Phone 人员手机号
+	Phone string `json:"phone"`
+	// State 状态：0=停用，1=启用
+	State int `json:"state"`
 }
 
 // Medicine 是药材数据。
 type Medicine struct {
-	HosCode       string  `json:"hosCode"`
-	DeptCode      string  `json:"deptCode"`
-	MediName      string  `json:"mediName"`
-	MediCode      string  `json:"mediCode"`
-	Pinyin        string  `json:"pinyin"`
-	Specification string  `json:"specification"`
-	Unit          string  `json:"unit"`
-	Origin        string  `json:"origin"`
-	TypeName      string  `json:"typeName"`
-	Price         float64 `json:"price"`
-	Store         float64 `json:"store"`
-	State         int     `json:"state"`
+	// HosCode 所属机构编码
+	HosCode string `json:"hosCode"`
+	// DeptCode 所属科室编码
+	DeptCode string `json:"deptCode"`
+	// MediName 药材名称
+	MediName string `json:"mediName"`
+	// MediCode 药材编码
+	MediCode string `json:"mediCode"`
+	// Pinyin 汉语拼音
+	Pinyin string `json:"pinyin"`
+	// Specification 规格
+	Specification string `json:"specification"`
+	// Unit 单位
+	Unit string `json:"unit"`
+	// Origin 产地
+	Origin string `json:"origin"`
+	// TypeName 类型名称
+	TypeName string `json:"typeName"`
+	// Price 单价
+	Price float64 `json:"price"`
+	// Store 库存量
+	Store float64 `json:"store"`
+	// State 状态：0=停用，1=启用
+	State int `json:"state"`
 }
 
 // Stock 是药材库存数据。
 type Stock struct {
+	// Price 单价
 	Price float64 `json:"price"`
+	// Store 库存量
 	Store float64 `json:"store"`
 }
 

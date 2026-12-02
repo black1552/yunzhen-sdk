@@ -15,37 +15,60 @@ const (
 
 // PrejudgeRequest 是舌象预判入参。
 type PrejudgeRequest struct {
-	OutID        string
-	Signature    string
-	ImageType    int
-	Images       *yunzhen.UploadFile
-	BackImages   *yunzhen.UploadFile
-	ImageURL     string
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string
+	// Signature 对 OutID 的 RSA(MD5withRSA) 签名，留空由 SDK 用开发者私钥自动生成
+	Signature string
+	// ImageType 图片类型：1=文件对象，2=网络图片地址
+	ImageType int
+	// Images 舌面图片文件（ImageType=1 时必传）
+	Images *yunzhen.UploadFile
+	// BackImages 舌下图片文件（ImageType=1 时可选）
+	BackImages *yunzhen.UploadFile
+	// ImageURL 舌面图片地址（ImageType=2 时必传）
+	ImageURL string
+	// BackImageURL 舌下图片地址（ImageType=2 时可选）
 	BackImageURL string
-	ReturnURL    string
+	// ReturnURL 结果回调地址，需公网可访问（http/https）
+	ReturnURL string
 }
 
 // DetectRequest 是体质检测提交入参。
 type DetectRequest struct {
-	OutID       string
-	Signature   string
+	// OutID 第三方单据流水号，全局唯一，检测/回调均以它关联
+	OutID string
+	// Signature 对 OutID 的 RSA(MD5withRSA) 签名，留空由 SDK 用开发者私钥自动生成
+	Signature string
+	// EncryptData AES(ECB/PKCS5) 加密后的数据，留空由 SDK 按下方字段自动生成
 	EncryptData string
-	Age         *int
-	Sex         *int
+	// Age 年龄，取值 ≥ 0，可选
+	Age *int
+	// Sex 性别：0=未知，1=男，2=女
+	Sex *int
+	// DiseaseCode 检测类别编码，默认 C00.D00（体质与健康状态）
 	DiseaseCode string
 }
 
 // Result 是 returnType=1 时的检测结果。
 type Result struct {
-	ConstitutionCodes     string                  `json:"constitutionCodes"`
-	ConstitutionNames     string                  `json:"constitutionNames"`
-	ConstitutionCurveSort int                     `json:"constitutionCurveSort"`
-	ConstitutionDescribe  string                  `json:"constitutionDescribe"`
-	SingleConfig          string                  `json:"singleConfig"`
-	SingleConfigName      string                  `json:"singleConfigName"`
-	TreatPlanJSON         string                  `json:"treatPlanJson"`
-	Feature               string                  `json:"feature"`
-	IllProbability        *yunzhen.IllProbability `json:"illProbability"`
+	// ConstitutionCodes 体质编码，多个以逗号分隔
+	ConstitutionCodes string `json:"constitutionCodes"`
+	// ConstitutionNames 体质名称，如「气虚痰湿」
+	ConstitutionNames string `json:"constitutionNames"`
+	// ConstitutionCurveSort 体质曲线排序
+	ConstitutionCurveSort int `json:"constitutionCurveSort"`
+	// ConstitutionDescribe 体质描述
+	ConstitutionDescribe string `json:"constitutionDescribe"`
+	// SingleConfig 单一体质编码，逗号分隔
+	SingleConfig string `json:"singleConfig"`
+	// SingleConfigName 单一体质名称，逗号分隔
+	SingleConfigName string `json:"singleConfigName"`
+	// TreatPlanJSON 健康指导方案 JSON 字符串，用 TreatPlan() 解析
+	TreatPlanJSON string `json:"treatPlanJson"`
+	// Feature 舌象特征分析
+	Feature string `json:"feature"`
+	// IllProbability 24 节气患病率
+	IllProbability *yunzhen.IllProbability `json:"illProbability"`
 }
 
 // TreatPlan 解析健康指导方案。
@@ -65,10 +88,14 @@ func (r *Result) TreatPlan() (*yunzhen.TreatPlan, error) {
 
 // CallbackPayload 是回调报文解密后的结构。
 type CallbackPayload struct {
-	OutID      string                 `json:"outId"`
-	ReturnType int                    `json:"returnType"`
-	Result     *Result                `json:"result"`
-	Error      *yunzhen.CallbackError `json:"error"`
+	// OutID 第三方单据流水号
+	OutID string `json:"outId"`
+	// ReturnType 回调类型：31 预判合格 / 32 不合格 / 1 结果 / 2 错误
+	ReturnType int `json:"returnType"`
+	// Result 检测结果，returnType=1 时有值
+	Result *Result `json:"result"`
+	// Error 错误信息，returnType=2 或 32 时有值
+	Error *yunzhen.CallbackError `json:"error"`
 }
 
 // IsSuccess 判断是否最终结果。

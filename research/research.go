@@ -17,40 +17,66 @@ import (
 
 // Callback 是平台提交的表单字段。
 type Callback struct {
-	PersonCode   string
+	// PersonCode 就诊卡号/门诊号
+	PersonCode string
+	// TemplateName 采集名称
 	TemplateName string
-	Type         string
-	EncryptData  string
+	// Type 采集类型
+	Type string
+	// EncryptData AES 加密的回调原文，用开通时分配的密钥解密
+	EncryptData string
 }
 
 // TongueResult 是舌诊回调原文。
 type TongueResult struct {
-	PersonName        string `json:"personName"`
-	PersonCode        string `json:"personCode"`
-	PersonSex         string `json:"personSex"`
-	PersonAge         string `json:"personAge"`
-	PersonIDCardCode  string `json:"personIdCardCode"`
-	PersonPhone       string `json:"personPhone"`
-	DiagnosticResult  string `json:"diagnosticResult"`
-	RandomCode        string `json:"randomCode"`
+	// PersonName 姓名
+	PersonName string `json:"personName"`
+	// PersonCode 就诊卡号/门诊号
+	PersonCode string `json:"personCode"`
+	// PersonSex 性别
+	PersonSex string `json:"personSex"`
+	// PersonAge 年龄
+	PersonAge string `json:"personAge"`
+	// PersonIDCardCode 身份证号
+	PersonIDCardCode string `json:"personIdCardCode"`
+	// PersonPhone 联系方式
+	PersonPhone string `json:"personPhone"`
+	// DiagnosticResult 诊断结果
+	DiagnosticResult string `json:"diagnosticResult"`
+	// RandomCode 随机码
+	RandomCode string `json:"randomCode"`
+	// ConstitutionNames 体质
 	ConstitutionNames string `json:"constitutionNames"`
-	TreatPlan         string `json:"treatPlan"`
-	IllProbability    string `json:"illProbability"`
-	Feature           string `json:"feature"`
+	// TreatPlan 调理方案（JSON 字符串）
+	TreatPlan string `json:"treatPlan"`
+	// IllProbability 节气风险（JSON 字符串）
+	IllProbability string `json:"illProbability"`
+	// Feature 舌象特征
+	Feature string `json:"feature"`
 }
 
 // FaceResult 是面诊回调原文。
 type FaceResult struct {
-	PersonName       string `json:"personName"`
-	PersonCode       string `json:"personCode"`
-	PersonSex        string `json:"personSex"`
-	PersonAge        string `json:"personAge"`
+	// PersonName 姓名
+	PersonName string `json:"personName"`
+	// PersonCode 就诊卡号/门诊号
+	PersonCode string `json:"personCode"`
+	// PersonSex 性别
+	PersonSex string `json:"personSex"`
+	// PersonAge 年龄
+	PersonAge string `json:"personAge"`
+	// PersonIDCardCode 身份证号
 	PersonIDCardCode string `json:"personIdCardCode"`
-	PersonPhone      string `json:"personPhone"`
+	// PersonPhone 联系方式
+	PersonPhone string `json:"personPhone"`
+	// DiagnosticResult 诊断结果
 	DiagnosticResult string `json:"diagnosticResult"`
-	RandomCode       string `json:"randomCode"`
-	FaceFeature      string `json:"faceFeature"`
-	Result           string `json:"result"`
+	// RandomCode 随机码
+	RandomCode string `json:"randomCode"`
+	// FaceFeature 面象特征
+	FaceFeature string `json:"faceFeature"`
+	// Result 辨识结果
+	Result string `json:"result"`
 }
 
 // Service 是研究系统回调客户端。
