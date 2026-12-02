@@ -1,0 +1,8 @@
+.gocache/
+.memsearch/
+.publish/
+.idea/
+.vscode/
+*.test
+*.out
+.DS_Store
