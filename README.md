@@ -182,6 +182,21 @@ svc.CallbackHandler(fn)  // 回调 HTTP 处理器
 > 计费与否均以平台返回 `code=0`（受理成功）为准；预判不合格（`returnType=32`）不会产生检测费用。
 > 完整说明见 [sdk-docs/12-modules.md](sdk-docs/12-modules.md)。
 
+## 资源释放
+
+SDK 为每个 `Client` 创建独立 HTTP 连接池，不再使用时调用 `Close` 释放空闲连接：
+
+```go
+client, err := yunzhen.NewClient(cfg)
+if err != nil {
+    log.Fatal(err)
+}
+defer client.Close()
+```
+
+- 自行注入 `Config.HTTPClient` 时，`Close` 不会关闭该客户端（由调用方管理）；
+- 回调处理会自动清理 `ParseMultipartForm` 产生的临时文件，无需手动处理。
+
 ## 字段注释
 
 所有请求参数与回调结构体（417 个导出字段）均带逐字段注释，例如：

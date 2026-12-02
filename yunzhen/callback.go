@@ -36,6 +36,11 @@ func CallbackFromRequest(r *http.Request) (Callback, error) {
 			return Callback{}, fmt.Errorf("yunzhen: 解析回调表单失败: %w", err2)
 		}
 	}
+	// ParseMultipartForm 会把较大的表单部件落到临时文件，必须显式清理，
+	// 否则高频回调会持续占用磁盘（服务端虽会兜底清理，但库内使用需要注意）。
+	if r.MultipartForm != nil {
+		defer func() { _ = r.MultipartForm.RemoveAll() }()
+	}
 	cb := Callback{
 		OutID:       strings.TrimSpace(r.FormValue("outId")),
 		Signature:   normalizeBase64Field(r.FormValue("signature")),

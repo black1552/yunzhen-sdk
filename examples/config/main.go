@@ -19,5 +19,6 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer client.Close()
 	log.Println("初始化成功:", client.BaseURL())
 }

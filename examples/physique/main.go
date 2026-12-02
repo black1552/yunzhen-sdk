@@ -21,6 +21,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer core.Close()
 	svc := physique.New(core)
 
 	imgPath := os.Getenv("YUNZHEN_IMAGE")

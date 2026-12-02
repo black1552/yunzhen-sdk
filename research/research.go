@@ -107,6 +107,10 @@ func CallbackFromRequest(r *http.Request) (Callback, error) {
 			return Callback{}, fmt.Errorf("research: 解析表单失败: %w", err2)
 		}
 	}
+	// 及时清理 multipart 解析产生的临时文件，避免资源泄漏。
+	if r.MultipartForm != nil {
+		defer func() { _ = r.MultipartForm.RemoveAll() }()
+	}
 	cb := Callback{
 		PersonCode:   strings.TrimSpace(r.FormValue("personCode")),
 		TemplateName: strings.TrimSpace(r.FormValue("templateName")),

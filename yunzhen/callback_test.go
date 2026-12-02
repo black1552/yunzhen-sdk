@@ -1,7 +1,9 @@
 package yunzhen
 
 import (
+	"bytes"
 	"errors"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -61,5 +63,33 @@ func TestCallbackFromRequest(t *testing.T) {
 	}
 	if cb.EncryptData != "a+b" {
 		t.Fatalf("加号还原失败: %q", cb.EncryptData)
+	}
+}
+
+func TestCallbackFromRequestMultipart(t *testing.T) {
+	body := &bytes.Buffer{}
+	mw := multipart.NewWriter(body)
+	_ = mw.WriteField("outId", "1")
+	_ = mw.WriteField("signature", "sig")
+	_ = mw.WriteField("encryptData", "abc+def")
+	if err := mw.Close(); err != nil {
+		t.Fatalf("构造 multipart 失败: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/cb", body)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+
+	cb, err := CallbackFromRequest(req)
+	if err != nil {
+		t.Fatalf("解析 multipart 回调失败: %v", err)
+	}
+	if cb.OutID != "1" || cb.Signature != "sig" {
+		t.Fatalf("字段解析异常: %+v", cb)
+	}
+	if cb.EncryptData != "abc+def" {
+		t.Fatalf("Base64 还原异常: %q", cb.EncryptData)
+	}
+	if req.MultipartForm == nil {
+		t.Fatal("multipart 表单未被解析")
 	}
 }

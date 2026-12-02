@@ -51,6 +51,9 @@ type Client struct {
 	mu          sync.Mutex
 	token       string
 	tokenExpire time.Time
+
+	// ownsHTTP 表示 http.Client 由 SDK 创建，Close 时需要释放其连接池。
+	ownsHTTP bool
 }
 
 // NewClient 创建客户端。
@@ -72,14 +75,44 @@ func NewClient(cfg Config) (*Client, error) {
 	if cfg.UserAgent == "" {
 		cfg.UserAgent = "yunzhen-go-sdk/1.0"
 	}
+	ownsHTTP := false
 	if cfg.HTTPClient == nil {
 		timeout := cfg.Timeout
 		if timeout <= 0 {
 			timeout = 30 * time.Second
 		}
-		cfg.HTTPClient = &http.Client{Timeout: timeout}
+		// 使用独立的 Transport（克隆默认配置），Close 时只释放本客户端的连接池，
+		// 不影响 http.DefaultClient 与其他组件。
+		tr := http.DefaultTransport
+		if base, ok := http.DefaultTransport.(*http.Transport); ok {
+			tr = base.Clone()
+			ownsHTTP = true
+		}
+		cfg.HTTPClient = &http.Client{Timeout: timeout, Transport: tr}
 	}
-	return &Client{cfg: cfg, http: cfg.HTTPClient}, nil
+	return &Client{cfg: cfg, http: cfg.HTTPClient, ownsHTTP: ownsHTTP}, nil
+}
+
+// Close 释放客户端持有的空闲 HTTP 连接。
+//
+// 仅当 HTTPClient 由 SDK 创建时才会关闭连接池；调用方自行注入的 HTTPClient 不会被关闭。
+// 建议在客户端不再使用时调用，避免长连接长期占用文件描述符：
+//
+// 示例：
+//
+//	client, err := yunzhen.NewClient(cfg)
+//	if err != nil {
+//	    log.Fatal(err)
+//	}
+//	defer client.Close()
+func (c *Client) Close() error {
+	if c == nil || c.http == nil {
+		return nil
+	}
+	if c.ownsHTTP {
+		c.http.CloseIdleConnections()
+	}
+	return nil
 }
 
 // Config 返回客户端副本配置。
@@ -197,6 +230,16 @@ func (c *Client) PostMultipart(ctx context.Context, path string, fields map[stri
 func (c *Client) PostMultipartWithHeaders(ctx context.Context, path string, fields map[string]string, files map[string]*UploadFile, headers map[string]string, out any) error {
 	body := &bytes.Buffer{}
 	mw := multipart.NewWriter(body)
+	closed := false
+	closeWriter := func() error {
+		if closed {
+			return nil
+		}
+		closed = true
+		return mw.Close()
+	}
+	// 异常路径也要写完 multipart 结束边界，避免留下未关闭的 writer。
+	defer func() { _ = closeWriter() }()
 	for k, v := range fields {
 		if v == "" {
 			continue
@@ -221,7 +264,7 @@ func (c *Client) PostMultipartWithHeaders(ctx context.Context, path string, fiel
 			return fmt.Errorf("yunzhen: 写入文件内容 %s 失败: %w", k, err)
 		}
 	}
-	if err := mw.Close(); err != nil {
+	if err := closeWriter(); err != nil {
 		return fmt.Errorf("yunzhen: 关闭表单失败: %w", err)
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.cfg.BaseURL+path, bytes.NewReader(body.Bytes()))

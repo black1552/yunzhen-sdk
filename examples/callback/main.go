@@ -16,6 +16,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer core.Close()
 	svc := physique.New(core)
 
 	http.Handle("/callback", svc.CallbackHandler(func(_ context.Context, p *physique.CallbackPayload) error {
