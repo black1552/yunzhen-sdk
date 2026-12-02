@@ -1,0 +1,15 @@
+# Summary
+
+- [Go SDK 概览](./README.md)
+- [快速开始](./01-quickstart.md)
+- [鉴权](./02-auth.md)
+- [安全规范](./03-security.md)
+- [舌象预判接口](./04-prejudge.md)
+- [体质检测提交接口](./05-detect.md)
+- [结果回调](./06-callback.md)
+- [数据结构](./07-data-models.md)
+- [数据枚举](./08-enums.md)
+- [错误码](./09-error-codes.md)
+- [常见问题](./10-faq.md)
+- [完整示例](./11-samples.md)
+- [模块与接口覆盖矩阵](./12-modules.md)

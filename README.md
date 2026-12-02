@@ -1,0 +1,115 @@
+# yunzhen-sdk
+
+云诊科技开放平台 Go SDK：覆盖「体质辨识 / 中医辨识 v1、v2 / 闻诊 / 手诊 / 设备报告检索 / 辅诊系统 / HIS 基础数据 / 研究系统回调」全部接口。
+
+[![Go Reference](https://pkg.go.dev/badge/github.com/black1552/yunzhen-sdk.svg)](https://pkg.go.dev/github.com/black1552/yunzhen-sdk)
+
+## 特性
+
+- 按官方文档章节分包，一个业务包对应一类 API；
+- 内置 access_token 缓存与自动刷新、RSA（MD5withRSA）签名验签、AES/ECB/PKCS5 加解密；
+- 回调统一封装：提取表单 → 验签 → 解密 → 结构化 → 返回 `success`；
+- 每个导出函数都带可直接复制的使用示例；
+- 零第三方运行时依赖（仅使用 `github.com/black1552/go-utils` 的工具函数）。
+
+## 安装
+
+```bash
+go get github.com/black1552/yunzhen-sdk
+```
+
+## 快速开始
+
+```go
+package main
+
+import (
+    "context"
+    "log"
+
+    "github.com/black1552/yunzhen-sdk/physique"
+    "github.com/black1552/yunzhen-sdk/yunzhen"
+)
+
+func main() {
+    core, err := yunzhen.NewClient(yunzhen.Config{
+        DevID:            "your_devid",
+        DevSecret:        "your_devsecret",
+        DevRSAPrivateKey: "your_devRsaPrivateKey",
+        RSAPublicKey:     "your_rsaPublicKey",
+        AESKey:           "your_aesKey",
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    svc := physique.New(core)
+    ctx := context.Background()
+
+    img, _ := yunzhen.FileFromPath("./tongue.png")
+    if err := svc.Prejudge(ctx, physique.PrejudgeRequest{
+        OutID:     "10001",
+        Images:    img,
+        ReturnURL: "https://your-domain.com/callback",
+    }); err != nil {
+        log.Fatal(err)
+    }
+
+    seconds, err := svc.Detect(ctx, physique.DetectRequest{
+        OutID:       "10001",
+        Age:         yunzhen.IntPtr(30),
+        Sex:         yunzhen.IntPtr(yunzhen.SexMale),
+        DiseaseCode: string(yunzhen.DiseaseCodeConstitution),
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    log.Println("预计检测秒数:", seconds)
+}
+```
+
+回调：
+
+```go
+http.Handle("/callback", svc.CallbackHandler(func(ctx context.Context, p *physique.CallbackPayload) error {
+    if p.IsSuccess() {
+        plan, _ := p.Result.TreatPlan()
+        log.Println(p.Result.ConstitutionNames, plan.DiagnosticResults)
+    }
+    return nil // 返回 nil 即响应 success
+}))
+```
+
+## 模块划分
+
+| 官方章节 | 模块 | 包 |
+| --- | --- | --- |
+| 6.1 | 体质辨识 API | `physique` |
+| 6.2 | 中医辨识 v1 API | `health` |
+| 6.3 | 中医辨识 v2 API | `composite` |
+| 6.4 | 闻诊 API | `audio` |
+| 6.5 | 手诊 API | `hand` |
+| 7.1 / 7.2 | 设备检测报告检索 | `device` |
+| 9.1 | 辅诊系统 API | `diagnosis` |
+| 9.2 | HIS 基础数据 API | `his` |
+| 9.3 | AES 加密 | `yunzhen` |
+| 10.1 / 10.2 | 研究系统结果回调 | `research` |
+| 公共 | 鉴权、签名、错误码 | `yunzhen` |
+
+## 文档
+
+完整接口说明见 [sdk-docs/README.md](sdk-docs/README.md)，
+接口覆盖矩阵见 [sdk-docs/12-modules.md](sdk-docs/12-modules.md)。
+
+## 示例
+
+- [examples/physique](examples/physique) — 预判 + 提交检测
+- [examples/callback](examples/callback) — 回调接收服务
+
+## 官方接口文档
+
+<https://www.ai-tongue.com/doc_n4t9r9w8/>
+
+## License
+
+MIT
