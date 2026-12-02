@@ -25,6 +25,8 @@ type AccessTokenData struct {
 
 // Login 调用鉴权接口换取 token，不读缓存。
 //
+// 计费：鉴权接口，不计费。
+//
 // 示例：
 //
 //	data, err := c.Login(ctx)
@@ -45,6 +47,8 @@ func (c *Client) Login(ctx context.Context) (*AccessTokenData, error) {
 }
 
 // AccessToken 返回可用的 access_token，内部带缓存并在过期前自动刷新。
+//
+// 计费：鉴权接口，不计费（命中缓存时不发起请求）。
 //
 // 示例：
 //
@@ -73,6 +77,8 @@ func (c *Client) AccessToken(ctx context.Context) (string, error) {
 }
 
 // RefreshAccessToken 强制刷新令牌缓存。
+//
+// 计费：鉴权接口，不计费。
 //
 // 示例：
 //

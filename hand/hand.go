@@ -172,7 +172,9 @@ func (p *CallbackPayload) ErrorMessage() string {
 	return p.Error.Main.Msg
 }
 
-// Prejudge 手象预判（不计费）。
+// Prejudge 手象预判。
+//
+// 计费：不计费。
 //
 // 示例：
 //
@@ -224,7 +226,9 @@ func (s *Service) Prejudge(ctx context.Context, req PrejudgeRequest) error {
 	return s.c.PostMultipart(ctx, PathPrejudge, fields, files, nil)
 }
 
-// Detect 确认提交手象检测（计费），返回预计秒数。
+// Detect 确认提交手象检测，返回预计秒数。
+//
+// 计费：成功即计费。
 //
 // 示例：
 //
@@ -261,6 +265,8 @@ func (s *Service) Detect(ctx context.Context, req DetectRequest) (int, error) {
 
 // ParseCallback 验签解密并解析回调。
 //
+// 计费：回调解析，不计费。
+//
 // 示例：
 //
 //	cb, _ := yunzhen.CallbackFromRequest(r)
@@ -279,6 +285,8 @@ func (s *Service) ParseCallback(cb yunzhen.Callback) (*CallbackPayload, error) {
 }
 
 // CallbackHandler 返回 HTTP 回调处理器。
+//
+// 计费：回调处理，不计费。
 //
 // 示例：
 //

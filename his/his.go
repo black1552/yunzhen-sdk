@@ -154,6 +154,8 @@ type Server struct {
 
 // NewServer 创建 HIS 服务端助手，aesKey 由云诊科技提供。
 //
+// 计费：本地构造，不计费。
+//
 // 示例：
 //
 //	srv := his.NewServer(aesKey)
@@ -163,6 +165,8 @@ type Server struct {
 func NewServer(aesKey string) *Server { return &Server{aesKey: aesKey} }
 
 // Decode 解密平台请求中的 data 字段。
+//
+// 计费：对接方本地处理，不计费。
 //
 // 示例：
 //
@@ -184,6 +188,8 @@ func (s *Server) Decode(r *http.Request, out any) error {
 
 // Encode 把响应结构加密为平台要求的密文。
 //
+// 计费：对接方本地处理，不计费。
+//
 // 示例：
 //
 //	cipher, err := srv.Encode(his.Response[his.Dept]{Success: true, Msg: "成功", Data: list})
@@ -193,6 +199,8 @@ func (s *Server) Encode(v any) (string, error) {
 }
 
 // Handler 返回通用处理器：解密请求、回调业务、加密响应。
+//
+// 计费：对接方本地处理，不计费。
 //
 // 示例：
 //
@@ -222,6 +230,8 @@ func (s *Server) Handler[T any](fn func(ctx context.Context, req T) (any, error)
 }
 
 // EncryptResponse 是 Encode 的包级快捷方式。
+//
+// 计费：本地工具函数，不计费。
 //
 // 示例：
 //

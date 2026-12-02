@@ -192,7 +192,9 @@ func (p *CallbackPayload) ErrorMessage() string {
 	return p.Error.Msg
 }
 
-// Prejudge 舌象预判（不计费）。
+// Prejudge 舌象预判。
+//
+// 计费：不计费。
 //
 // 示例：
 //
@@ -233,7 +235,9 @@ func (s *Service) Prejudge(ctx context.Context, req PrejudgeRequest) error {
 	return s.c.PostMultipart(ctx, PathPrejudge, fields, files, nil)
 }
 
-// Diagnose 提交舌诊检测（计费），返回预计秒数。
+// Diagnose 提交舌诊检测，返回预计秒数。
+//
+// 计费：成功即计费。
 //
 // 示例：
 //
@@ -273,6 +277,8 @@ func (s *Service) Diagnose(ctx context.Context, req DiagnoseRequest) (int, error
 
 // Inquiry 提交问诊回答，返回预计秒数。
 //
+// 计费：不单独计费（费用在 Diagnose 提交检测时产生）。
+//
 // 示例：
 //
 //	sec, err := svc.Inquiry(ctx, health.InquiryRequest{
@@ -309,6 +315,8 @@ func (s *Service) Inquiry(ctx context.Context, req InquiryRequest) (int, error) 
 
 // ParseCallback 验签解密并解析回调。
 //
+// 计费：回调解析，不计费。
+//
 // 示例：
 //
 //	cb, _ := yunzhen.CallbackFromRequest(r)
@@ -329,6 +337,8 @@ func (s *Service) ParseCallback(cb yunzhen.Callback) (*CallbackPayload, error) {
 }
 
 // CallbackHandler 返回 HTTP 回调处理器。
+//
+// 计费：回调处理，不计费。
 //
 // 示例：
 //

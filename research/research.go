@@ -84,12 +84,16 @@ type Service struct{ c *yunzhen.Client }
 
 // New 创建研究系统回调服务。
 //
+// 计费：本地构造，不计费。
+//
 // 示例：
 //
 //	svc := research.New(core)
 func New(c *yunzhen.Client) *Service { return &Service{c: c} }
 
 // CallbackFromRequest 提取表单字段。
+//
+// 计费：回调解析，不计费。
 //
 // 示例：
 //
@@ -117,6 +121,8 @@ func CallbackFromRequest(r *http.Request) (Callback, error) {
 
 // ParseTongue 解密并解析舌诊回调。
 //
+// 计费：回调解析，不计费。
+//
 // 示例：
 //
 //	cb, _ := research.CallbackFromRequest(r)
@@ -136,6 +142,8 @@ func (s *Service) ParseTongue(cb Callback) (*TongueResult, error) {
 
 // ParseFace 解密并解析面诊回调。
 //
+// 计费：回调解析，不计费。
+//
 // 示例：
 //
 //	res, err := svc.ParseFace(cb)
@@ -153,6 +161,8 @@ func (s *Service) ParseFace(cb Callback) (*FaceResult, error) {
 }
 
 // TongueHandler 返回舌诊回调处理器。
+//
+// 计费：回调处理，不计费。
 //
 // 示例：
 //
@@ -182,6 +192,8 @@ func (s *Service) TongueHandler(fn func(ctx context.Context, res *TongueResult) 
 }
 
 // FaceHandler 返回面诊回调处理器。
+//
+// 计费：回调处理，不计费。
 //
 // 示例：
 //

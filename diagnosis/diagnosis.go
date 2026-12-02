@@ -60,6 +60,8 @@ type LoginResult struct {
 
 // Login 医生登录，ticket 为 AES 加密的 {uid,timestamp}。
 //
+// 计费：鉴权接口，不计费。
+//
 // 示例：
 //
 //	ticket, _ := yunzhen.EncryptJSON(aesKey, map[string]any{"uid": "D001", "timestamp": time.Now().UnixMilli()})
@@ -124,6 +126,8 @@ type CreateRecordResult struct {
 }
 
 // CreateRecord 新建病历并返回诊断页面地址。
+//
+// 计费：文档未列明计费规则，以平台商务约定为准。
 //
 // 示例：
 //
@@ -249,6 +253,8 @@ type RecordDetail struct {
 }
 
 // GetRecord 查询病历诊断结果。
+//
+// 计费：文档未列明计费规则，以平台商务约定为准。
 //
 // 示例：
 //

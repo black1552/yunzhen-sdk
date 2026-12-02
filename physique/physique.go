@@ -28,7 +28,9 @@ type Service struct{ c *yunzhen.Client }
 //	svc := physique.New(core)
 func New(c *yunzhen.Client) *Service { return &Service{c: c} }
 
-// Prejudge 调用舌象预判接口（不计费）。
+// Prejudge 调用舌象预判接口。
+//
+// 计费：不计费（建议预判合格后再提交检测）。
 //
 // 示例：
 //
@@ -80,7 +82,9 @@ func (s *Service) Prejudge(ctx context.Context, req PrejudgeRequest) error {
 	return s.c.PostMultipart(ctx, PathPrejudge, fields, files, nil)
 }
 
-// Detect 提交体质检测（计费），返回预计完成秒数。
+// Detect 提交体质检测，返回预计完成秒数。
+//
+// 计费：成功即计费，重复提交返回 2609002 不重复计费。
 //
 // 示例：
 //
@@ -119,6 +123,8 @@ func (s *Service) Detect(ctx context.Context, req DetectRequest) (int, error) {
 
 // BuildEncryptData 生成提交检测所需的 encryptData。
 //
+// 计费：本地工具函数，不计费。
+//
 // 示例：
 //
 //	data, err := physique.BuildEncryptData(aesKey, yunzhen.IntPtr(30), yunzhen.IntPtr(2), "C00.D00")
@@ -141,6 +147,8 @@ func BuildEncryptData(aesKey string, age, sex *int, diseaseCode string) (string,
 }
 
 // ParseCallback 验签解密并解析回调。
+//
+// 计费：回调解析，不计费。
 //
 // 示例：
 //
@@ -167,6 +175,8 @@ func (s *Service) ParseCallback(cb yunzhen.Callback) (*CallbackPayload, error) {
 }
 
 // CallbackHandler 返回可直接注册到 http.HandleFunc 的回调处理器。
+//
+// 计费：回调处理，不计费。
 //
 // 示例：
 //

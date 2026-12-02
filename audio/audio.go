@@ -119,6 +119,8 @@ func (p *CallbackPayload) ErrorMessage() string {
 
 // Task 提交闻诊检测，返回预计秒数。
 //
+// 计费：成功即计费。
+//
 // 示例：
 //
 //	kesou, _ := yunzhen.FileFromPath("./kesou.wav")
@@ -181,6 +183,8 @@ func (s *Service) Task(ctx context.Context, req TaskRequest) (int, error) {
 
 // ParseCallback 验签解密并解析回调。
 //
+// 计费：回调解析，不计费。
+//
 // 示例：
 //
 //	cb, _ := yunzhen.CallbackFromRequest(r)
@@ -201,6 +205,8 @@ func (s *Service) ParseCallback(cb yunzhen.Callback) (*CallbackPayload, error) {
 }
 
 // CallbackHandler 返回 HTTP 回调处理器。
+//
+// 计费：回调处理，不计费。
 //
 // 示例：
 //

@@ -168,6 +168,20 @@ svc.CallbackHandler(fn)  // 回调 HTTP 处理器
 
 回调统一要求响应纯文本 `success`；平台每 1 秒重试一次、共 3 次。
 
+## 计费说明
+
+| 接口 | 计费规则 |
+| --- | --- |
+| `physique.Prejudge` / `health.Prejudge` / `composite.Prejudge` / `hand.Prejudge` | **不计费** |
+| `physique.Detect` / `health.Diagnose` / `composite.Confirm` / `audio.Task` / `hand.Detect` | **返回成功即计费** |
+| `health.Inquiry` / `composite.Inquiry` | 不单独计费（费用在提交检测时产生） |
+| `device.PDFReports` / `device.Query` / `device.Login` | 不计费（查询类） |
+| `diagnosis.CreateRecord` / `diagnosis.GetRecord` | 文档未列明，以平台商务约定为准 |
+| 各包 `ParseCallback` / `CallbackHandler` | 不计费（本地处理） |
+
+> 计费与否均以平台返回 `code=0`（受理成功）为准；预判不合格（`returnType=32`）不会产生检测费用。
+> 完整说明见 [sdk-docs/12-modules.md](sdk-docs/12-modules.md)。
+
 ## 字段注释
 
 所有请求参数与回调结构体（417 个导出字段）均带逐字段注释，例如：

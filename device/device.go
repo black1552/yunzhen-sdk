@@ -84,6 +84,8 @@ func New(c *yunzhen.Client) *Service { return &Service{c: c} }
 
 // Login 使用设备 App 账号密码换取数据查询 access_token。
 //
+// 计费：查询鉴权，不计费。
+//
 // 密码需为 MD5 大写或小写十六进制字符串，由调用方自行加密后传入。
 //
 // 示例：
@@ -123,6 +125,8 @@ func (s *Service) Login(ctx context.Context, loginName, loginPassword string) er
 
 // token 返回当前可用令牌。
 //
+// 计费：本地令牌读取，不计费。
+//
 // 示例：
 //
 //	tk, err := svc.Token(ctx)
@@ -136,6 +140,8 @@ func (s *Service) Token(_ context.Context) (string, error) {
 }
 
 // PDFReports 查询检测 PDF 报告地址。
+//
+// 计费：查询接口，不计费。
 //
 // size 范围 1-10，默认 1。
 //
@@ -163,6 +169,8 @@ func (s *Service) PDFReports(ctx context.Context, phone string, size int) ([]str
 }
 
 // Query 查询检测报告。
+//
+// 计费：查询接口，不计费。
 //
 // phone 为空时返回当前账号数据权限内的报告；start/end 需同时指定且跨度不超过 30 天，
 // 时间格式支持 yyyy-MM-dd HH:mm:ss 等常见写法；size 范围 1-20。
